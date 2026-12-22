@@ -317,8 +317,42 @@ body.ro .team{display:none}
 @media (prefers-reduced-motion:reduce){.panel.open{animation:none}}
 .frow .fw{text-transform:none}
 
-
+/* ---------- tela de login do adm ---------- */
+html.locked body{overflow:hidden}
+html.locked .wrap{visibility:hidden}
+.loginpop{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:var(--bg);background-image:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--btn) 16%,transparent),transparent 60%)}
+html.locked .loginpop{display:grid}
+.lcard{width:min(380px,100%);padding:28px 24px 24px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 28px 70px rgba(30,10,36,.28),0 6px 18px rgba(30,10,36,.12);animation:float .25s ease-out}
+@media (prefers-reduced-motion:reduce){.lcard{animation:none}}
+.lcard .logo{display:block;text-align:center;margin-bottom:6px}
+.lcard .logo img{display:inline-block;height:64px}
+.lcard h2{text-align:center;margin:10px 0 4px}
+.lcard .hint{text-align:center;margin-bottom:18px}
+.lf{display:block;margin-bottom:14px;font-weight:700;font-size:14px}
+.lf input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:500}
+.lf input[aria-invalid="true"]{border-color:#c62828}
+.pwrap{position:relative;display:block}
+.pwrap input{padding-right:84px}
+.pwrap button{position:absolute;top:50%;right:6px;transform:translateY(-50%);border:0;border-radius:999px;padding:6px 12px;background:var(--line);color:var(--ink);font-size:13px;font-weight:700}
+.lerr{min-height:20px;margin:0 0 10px;color:#c62828;font-size:14px;font-weight:700;text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lerr{color:#ff9d9d}}
+:root[data-theme="dark"] .lerr{color:#ff9d9d}
+.lbtn{display:block;width:100%;border:0;border-radius:999px;padding:13px;background:var(--btn);color:var(--on-btn);font-weight:900;font-size:16px}
+.lcard.shake{animation:shake .3s ease}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.lcard.shake{animation:none}}
 </style>
+<script>
+/* Trava da tela do adm: o link de visualização (#v=) abre direto, sem login.
+   Sem o #v=, só entra quem já fez login nesta aba/sessão do navegador. */
+window.__ADM_TOK__='2flmbru7im7';window.__ADM_SES__='1hv7ooa3y34';
+try{
+  if(!location.hash.startsWith('#v=')&&sessionStorage.getItem('escala-adm')!==window.__ADM_SES__)
+    document.documentElement.classList.add('locked');
+}catch(e){
+  if(!location.hash.startsWith('#v='))document.documentElement.classList.add('locked');
+}
+</script>
 </head>
 <body class="home">
 <div class="wrap">
@@ -373,6 +407,7 @@ body.ro .team{display:none}
       <button class="mi" id="mfer"><span>FERIADOS</span><i aria-hidden="true">›</i></button>
       <button class="mi" id="mcon"><span>CONTINGÊNCIA</span><span class="bdg ok" id="conb">0</span></button>
       <button class="mi" id="mcor"><span>Cores da página</span><i aria-hidden="true">›</i></button>
+      <button class="mi" id="mout"><span>Sair do adm</span><i aria-hidden="true">›</i></button>
       <p class="none" id="mm" role="status"></p>
     </div>
     <div id="mcores" hidden>
@@ -416,6 +451,21 @@ body.ro .team{display:none}
   <p class="none" id="cp" role="status"></p>
   <details><summary>Restaurar de um link</summary><div class="add"><input id="im" placeholder="Cole aqui um link da escala" aria-label="Link da escala"><button id="imb">Restaurar</button></div></details>
 </div></div>
+<div class="loginpop" id="loginpop">
+  <form class="lcard" id="lform" role="dialog" aria-modal="true" aria-labelledby="ltt">
+    <span class="logo"><img src="data:image/png;base64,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" alt="Guacamole Cocina Mexicana" width="235" height="80"></span>
+    <h2 id="ltt">Área do administrador</h2>
+    <p class="hint">Entre para editar a escala e abrir as configurações.</p>
+    <label class="lf">Nome de acesso
+      <input id="luser" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" required>
+    </label>
+    <label class="lf">Senha
+      <span class="pwrap"><input id="lpass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lshow" aria-pressed="false">Mostrar</button></span>
+    </label>
+    <p class="lerr" id="lerr" role="alert"></p>
+    <button class="lbtn" type="submit">Entrar</button>
+  </form>
+</div>
 <script>
 const LS='escala-v1';
 const WD=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
@@ -429,7 +479,7 @@ const ini=n=>{n=n.trim().slice(0,2);return n.charAt(0).toUpperCase()+n.slice(1).
 const jsWd=i=>(i+1)%7;
 
 const SECS=[['salao','Salão'],['bar','Bar'],['cozinha','Cozinha'],['asg','ASG']];
-let sector='salao';try{const v=localStorage.getItem(LS+'-setor');if(SECS.some(x=>x[0]===v))sector=v}catch(e){}
+let sector='salao';try{const v=localStorage.getItem(LS+'-setor')||(window.__ESCALA_SNAPSHOT__||{}).sector;if(SECS.some(x=>x[0]===v))sector=v}catch(e){}
 const E=()=>S.emps.filter(e=>e.sec===sector);
 // Equipe padrão Guacamole (22) e horário padrão de entrada, em minutos.
 // sex define a regra dos domingos: F = 2 domingos/mês, M = pelo menos 1.
@@ -466,7 +516,7 @@ function norm(d,upgrade){
   }
   return{v:2,emps,ov,sh};
 }
-let S;try{S=norm(JSON.parse(localStorage.getItem(LS)),true)}catch(e){S=DEF()}
+let S;try{const raw=localStorage.getItem(LS);S=raw?norm(JSON.parse(raw),true):norm((window.__ESCALA_SNAPSHOT__||{}).data,true)}catch(e){S=DEF()}
 
 const now=new Date();
 const today=key(now.getFullYear(),now.getMonth(),now.getDate());
@@ -880,7 +930,7 @@ const normT=o=>{const r={};o=o&&typeof o==='object'?o:{};if(TK.some(x=>x[0] in o
 const sigT=T=>TS.map(s=>sig(T[s]||{})).join('|');
 const eff=(T,s)=>({...(T.all||{}),...(s&&T[s]?T[s]:{})});
 let themes={},draft=null,curTok=null,scp='all',pg='home';
-try{themes=normT(JSON.parse(localStorage.getItem(LS+'-cores')||'{}'))}catch(e){}
+try{const rawC=localStorage.getItem(LS+'-cores');themes=normT(rawC?JSON.parse(rawC):(window.__ESCALA_SNAPSHOT__||{}).themes)}catch(e){}
 const vsec=()=>pg==='home'?null:sector;
 const reTheme=()=>applyTheme(eff(themes,vsec()));
 const prev=()=>applyTheme(eff(draft,scp==='all'?null:scp));
@@ -1264,6 +1314,47 @@ document.addEventListener('keydown',ev=>{
   else if(!$('cfp').hidden){$('cfp').hidden=true;cfCb=null}
   else['fpop','cpop','apop'].forEach(id=>{if(!$ (id).hidden)$(id).hidden=true});
 });
+
+/* ---------- login do adm ---------- */
+const admHash=(str,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+function setLocked(on){
+  document.documentElement.classList.toggle('locked',on);
+  document.querySelectorAll('.wrap,#menu,.pop,.toast').forEach(el=>{el.inert=on});
+  if(on){$('lpass').value='';$('lerr').textContent='';setTimeout(()=>$('luser').focus(),50)}
+}
+$('lshow').addEventListener('click',()=>{
+  const p=$('lpass'),show=p.type==='password';
+  p.type=show?'text':'password';
+  $('lshow').textContent=show?'Ocultar':'Mostrar';
+  $('lshow').setAttribute('aria-pressed',show);
+  p.focus();
+});
+$('lform').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const user=$('luser').value.trim().toUpperCase(),pass=$('lpass').value;
+  if(admHash(user+':'+pass,2027)===window.__ADM_TOK__){
+    try{sessionStorage.setItem('escala-adm',window.__ADM_SES__)}catch(e){}
+    $('lpass').value='';$('lerr').textContent='';
+    setLocked(false);
+    toast('Bem-vinda! Você entrou como administradora.');
+  }else{
+    $('lerr').textContent='Nome de acesso ou senha incorretos. Confira e tente de novo.';
+    $('luser').setAttribute('aria-invalid','true');
+    $('lpass').setAttribute('aria-invalid','true');
+    const card=$('lform');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    $('lpass').select();
+  }
+});
+['luser','lpass'].forEach(id=>$(id).addEventListener('input',()=>{
+  $('luser').removeAttribute('aria-invalid');$('lpass').removeAttribute('aria-invalid');$('lerr').textContent='';
+}));
+$('mout').addEventListener('click',()=>{
+  try{sessionStorage.removeItem('escala-adm')}catch(e){}
+  $('menu').classList.remove('open');draft=null;
+  closePop();if(panelOpen)discardPanel();
+  setLocked(true);
+});
+if(document.documentElement.classList.contains('locked'))setLocked(true);
 
 (async()=>{
   if(location.hash.startsWith('#v=')){
