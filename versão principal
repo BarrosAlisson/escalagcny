@@ -341,7 +341,25 @@ html.locked .loginpop{display:grid}
 .lcard.shake{animation:shake .3s ease}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.lcard.shake{animation:none}}
+
+/* ---------- modo escuro: tons ajustados ---------- */
+:root[data-theme="dark"]{--bg:#141017;--card:#201a24;--ink:#ede6ef;--mut:#b3a7b8;--line:#3b3141;--pu:#8e4a90;--pl:#b98abb;--ye:#d6ac2b;--hg:#24462d;--pf:#4d3f14;--on-pf:#ffe9a8;--wk:#7d3f80;--of:#d6ac2b;--tab:#8e4a90;--btn:#cf93d1;--on-btn:#1c1220;--today:#e0a8e2;--sel:#e0a8e2;--wa:#1f7a45}
+:root[data-theme="dark"] :focus-visible{outline-color:var(--today)}
+:root[data-theme="dark"] .logo img{background:#ece7ec}
+:root[data-theme="dark"] :is(.tmbtn,.sh select,.seg button[aria-pressed="true"]){background:#ede6ef;color:#2a1530}
+:root[data-theme="dark"] .sev.legal{background:#a93434}
+.sw2{flex:none;position:relative;width:46px;height:26px;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 1px var(--mut);transition:background .2s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
+#mdk[aria-checked="true"] .sw2{background:var(--btn)}
+#mdk[aria-checked="true"] .sw2::after{transform:translateX(20px)}
+@media (prefers-reduced-motion:reduce){.sw2,.sw2::after{transition:none}}
 </style>
+<script>
+/* Aplica o modo claro/escuro antes de desenhar a página. Sem escolha salva, segue o aparelho. */
+(function(){var m=null;try{m=localStorage.getItem('escala-v1-modo')}catch(e){}
+if(m!=='dark'&&m!=='light')m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',m)})();
+</script>
 <script>
 /* Trava da tela do adm: o link de visualização (#v=) abre direto, sem login.
    Sem o #v=, só entra quem já fez login nesta aba/sessão do navegador. */
@@ -406,6 +424,7 @@ try{
       <p class="hint">Escala 5x2 · 42 horas semanais · planejamento 2027.</p>
       <button class="mi" id="mfer"><span>FERIADOS</span><i aria-hidden="true">›</i></button>
       <button class="mi" id="mcon"><span>CONTINGÊNCIA</span><span class="bdg ok" id="conb">0</span></button>
+      <button class="mi" id="mdk" role="switch" aria-checked="false"><span>Modo escuro</span><span class="sw2" aria-hidden="true"></span></button>
       <button class="mi" id="mcor"><span>Cores da página</span><i aria-hidden="true">›</i></button>
       <button class="mi" id="mout"><span>Sair do adm</span><i aria-hidden="true">›</i></button>
       <p class="none" id="mm" role="status"></p>
@@ -919,10 +938,20 @@ const clean=t=>{const r={};if(t&&typeof t==='object')TK.forEach(x=>{if(typeof t[
 const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255).map(u=>u<=.03928?u/12.92:Math.pow((u+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
 const onc=c=>{const L=lum(c)+.05;return 1.05/L>=L/.0578?'#ffffff':'#1c1220'};
 const sig=t=>TK.map(x=>t[x[0]]||'').join();
+const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
+function toHsl(c){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+  if(!d)return[0,0,l*100];
+  const h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;
+  return[h*60,d/(1-Math.abs(2*l-1))*100,l*100];
+}
+// faixa de luminosidade (mín., máx.) e saturação máxima de cada parte no modo escuro
+const DK={bg:[8,8,25],card:[12,12,22],line:[24,24,22],ink:[92,92,25],mut:[70,70,15],wk:[28,42,60],tab:[30,45,60],of:[40,52,70],hg:[20,22,45],pf:[18,20,60],today:[68,80,70],sel:[68,80,70],btn:[68,78,65],wa:[28,36,70]};
+function darkTone(k,c){const [h,s,l]=toHsl(c),[a,b,m]=DK[k];return hx(h,Math.min(s,m),Math.max(a,Math.min(l,b)))}
 function applyTheme(t){
   const r=document.documentElement.style;
   TK.forEach(x=>{r.removeProperty('--'+x[0]);if(x[3])r.removeProperty('--'+x[3])});
-  TK.forEach(x=>{const c=t[x[0]];if(c){r.setProperty('--'+x[0],c);if(x[3])r.setProperty('--'+x[3],onc(c))}});
+  TK.forEach(x=>{let c=t[x[0]];if(c){if(isDark())c=darkTone(x[0],c);r.setProperty('--'+x[0],c);if(x[3])r.setProperty('--'+x[3],onc(c))}});
 }
 const TS=['all',...SECS.map(x=>x[0])];
 const secName=s=>s==='all'?'Todos os setores':SECS.find(x=>x[0]===s)[1];
@@ -952,6 +981,7 @@ function renderMenu(){
     h+=`<button class="cr${on?' on':''}" data-act="tok" data-k="${t[0]}" aria-expanded="${on}"><i class="cs" data-v="${t[0]}"></i><span>${t[1]}</span></button>`;
     if(on)h+=palette(t[0]);
   });
+  if(isDark())h='<p class="hint">Modo escuro ativado: os tons escolhidos são ajustados para o fundo escuro.</p>'+h;
   $('cl').innerHTML=h;
   $('cl').querySelectorAll('.cs').forEach(i=>{i.style.background='var(--'+i.dataset.v+')'});
   $('cl').querySelectorAll('[data-c]').forEach(b=>{b.style.background=b.dataset.c});
@@ -983,6 +1013,16 @@ function resetMenu(){
   draft[scp]={};prev();renderMenu();
   $('ms').textContent=scp==='all'?'Cores padrão aplicadas. Clique em Salvar para manter.':'O setor '+secName(scp)+' voltou a usar as cores de "Todos os setores". Clique em Salvar para manter.';
 }
+function syncDark(){$('mdk').setAttribute('aria-checked',isDark())}
+function setMode(m){document.documentElement.setAttribute('data-theme',m);syncDark();if(draft)prev();else reTheme()}
+$('mdk').addEventListener('click',()=>{
+  const m=isDark()?'light':'dark';
+  try{localStorage.setItem(LS+'-modo',m)}catch(e){}
+  setMode(m);
+});
+if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');
+  if(mq.addEventListener)mq.addEventListener('change',ev=>{let v=null;try{v=localStorage.getItem(LS+'-modo')}catch(e){}if(!v)setMode(ev.matches?'dark':'light')});}
+syncDark();
 $('mn').addEventListener('click',openMenu);
 $('mcor').addEventListener('click',openColors);
 $('mbk').addEventListener('click',()=>leave(true,true));
